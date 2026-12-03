@@ -1,9 +1,5 @@
-[README.md](https://github.com/user-attachments/files/35820459/README.md)
 # PackLens
 
-[![Version](https://img.shields.io/badge/version-check%20Marketplace-0078d4?style=flat-square&logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=firekid.packlens-x)
-[![Installs](https://img.shields.io/badge/installs-see%20Marketplace-22c55e?style=flat-square)](https://marketplace.visualstudio.com/items?itemName=firekid.packlens-x)
-[![Rating](https://img.shields.io/badge/rating-see%20Marketplace-f59e0b?style=flat-square)](https://marketplace.visualstudio.com/items?itemName=firekid.packlens-x)
 [![License: MIT](https://img.shields.io/badge/license-MIT-8b5cf6?style=flat-square)](./LICENSE)
 [![VS Code](https://img.shields.io/badge/VS%20Code-1.109%2B-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)](https://code.visualstudio.com)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
@@ -120,12 +116,6 @@ When you click **Add** on any package in the All Packages view:
 - Bundle size warnings before install
 - GitHub stars and weekly downloads in hover
 - Package health score per project
-
----
-
-## Marketplace badges note
-
-Shields.io retired its Visual Studio Marketplace badge provider, so live version, install-count, and rating badge URLs now display “retired badge”. The three badges at the top have been changed to static, clickable badges that take readers to the official PackLens Marketplace listing. They do not display live Marketplace statistics; update their badge text manually if you want to show specific figures.
 
 ---
 
