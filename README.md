@@ -119,6 +119,10 @@ When you click **Add** on any package in the All Packages view:
 
 ---
 
+## Contributors
+
+[![Claude](https://img.shields.io/badge/Claude-D97757?style=flat-square&logo=claude&logoColor=white)](https://claude.ai)
+
 ## License
 
 MIT — Built by [Firekid](https://github.com/Firekid-is-him)
