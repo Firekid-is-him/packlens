@@ -121,7 +121,11 @@ When you click **Add** on any package in the All Packages view:
 
 ## Contributors
 
+PackLens has gone through several improvements, with Claude (AI) assisting in identifying and fixing bugs, resolving issues, and refining parts of the codebase.
+
 [![Claude](https://img.shields.io/badge/Claude-D97757?style=flat-square&logo=claude&logoColor=white)](https://claude.ai)
+
+AI-assisted development, human-reviewed changes. Built and maintained by Firekid.
 
 ## License
 
