@@ -1,0 +1,135 @@
+name: Release PackLens
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version to publish
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+        default: patch
+
+permissions:
+  contents: write
+
+concurrency:
+  group: packlens-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Update extension version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+
+          const bump = process.env.BUMP;
+          if (!['patch', 'minor', 'major'].includes(bump)) {
+            throw new Error(`Unsupported version increment: ${bump}`);
+          }
+
+          const pkgPath = 'package.json';
+          const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+          const current = pkg.version;
+
+          const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(current || '');
+          if (!match) {
+            throw new Error(`package.json version "${current}" is not MAJOR.MINOR.PATCH.`);
+          }
+
+          let [major, minor, patch] = match.slice(1).map(Number);
+
+          if (bump === 'major') {
+            major += 1;
+            minor = 0;
+            patch = 0;
+          } else if (bump === 'minor') {
+            minor += 1;
+            patch = 0;
+          } else {
+            patch += 1;
+          }
+
+          const next = `${major}.${minor}.${patch}`;
+          console.log(`PackLens version: ${current} -> ${next}`);
+
+          if (pkg.version !== next) {
+            pkg.version = next;
+            fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+            console.log('Updated package.json');
+          } else {
+            console.log('package.json already has the target version; skipping.');
+          }
+
+          if (fs.existsSync('package-lock.json')) {
+            const lockPath = 'package-lock.json';
+            const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+            let changed = false;
+
+            if (lock.version !== next) {
+              lock.version = next;
+              changed = true;
+            }
+
+            if (lock.packages && lock.packages[''] &&
+                lock.packages[''].version !== next) {
+              lock.packages[''].version = next;
+              changed = true;
+            }
+
+            if (changed) {
+              fs.writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`);
+              console.log('Updated package-lock.json');
+            } else {
+              console.log('package-lock.json already has the target version; skipping.');
+            }
+          } else {
+            console.log('No package-lock.json found; skipping.');
+          }
+
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${next}\n`);
+          NODE
+
+      - name: Publish to Visual Studio Marketplace
+        run: npx --yes @vscode/vsce@^4.0.2 publish --oidc
+
+      - name: Commit version changes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add package.json package-lock.json
+          if git diff --cached --quiet; then
+            echo "Version files are already up to date; no commit needed."
+          else
+            git commit -m "chore: release v${VERSION}"
+            git push
+          fi
